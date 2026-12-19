@@ -29,4 +29,4 @@ exports('CheckRateLimit', function(src, bucket)
     return true
 end)
 exports('IsReady', function() return OxSecure.State and OxSecure.State.booted == true or false end)
-exports('GetVersion', function() return OxSecure.Version or '1.1.0' end)
+exports('GetVersion', function() return OxSecure.Version or '2.0.0' end)

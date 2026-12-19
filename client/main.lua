@@ -26,6 +26,7 @@ local isInitialized = false
 -- أدوات مساعدة داخلية
 -- =============================================================
 local function logClientMain(message)
+    if not (Config and Config.Debug) then return end
     print(('[ox_lib_secure] [CLIENT MAIN] %s'):format(message))
 end
 

@@ -7,7 +7,7 @@
 --   الآمنة منه إلى واجهة NUI عند الحاجة.
 --
 -- Theme:
---   Purple Glass UI - Arabic RTL - Left Notifications
+--   Black/Red Glass UI - Arabic RTL - Left Notifications
 -- =============================================================
 
 Config = Config or {}
@@ -36,16 +36,16 @@ local Shared = {
     },
 
     Border = {
-        glass = '1px solid rgba(167, 139, 250, 0.25)',
-        glassStrong = '1px solid rgba(167, 139, 250, 0.30)',
+        glass = '1px solid rgba(225, 29, 46, 0.25)',
+        glassStrong = '1px solid rgba(225, 29, 46, 0.30)',
         critical = '1px solid rgba(239, 68, 68, 0.55)',
         errorModal = '1px solid rgba(239, 68, 68, 0.35)'
     },
 
     Background = {
-        glass = 'rgba(16, 8, 32, 0.55)',
-        glassStrong = 'rgba(16, 8, 32, 0.58)',
-        dark = 'rgba(10, 4, 22, 0.72)',
+        glass = 'rgba(10, 5, 7, 0.55)',
+        glassStrong = 'rgba(10, 5, 7, 0.58)',
+        dark = 'rgba(5, 3, 4, 0.72)',
         critical = 'rgba(40, 5, 10, 0.62)'
     },
 
@@ -53,8 +53,8 @@ local Shared = {
 }
 
 Config.Theme = {
-    Name = 'purple_glass',
-    LabelAr = 'بنفسجي زجاجي',
+    Name = 'red_glass',
+    LabelAr = 'أسود وأحمر زجاجي',
     Version = '1.0.0',
 
     -- اتجاه الواجهة
@@ -68,28 +68,28 @@ Config.Theme = {
     -- الألوان الأساسية
     -- =============================================================
     Colors = {
-        primary = '#7C3AED',
-        primarySoft = '#A78BFA',
-        primaryDark = '#4C1D95',
-        primaryUltraDark = '#2E1065',
+        primary = '#E11D2E',
+        primarySoft = '#FF2E40',
+        primaryDark = '#8F0F1C',
+        primaryUltraDark = '#3D060C',
 
-        background = 'rgba(16, 8, 32, 0.55)',
-        backgroundStrong = 'rgba(10, 4, 22, 0.72)',
-        glassBorder = 'rgba(167, 139, 250, 0.25)',
+        background = 'rgba(10, 5, 7, 0.55)',
+        backgroundStrong = 'rgba(5, 3, 4, 0.72)',
+        glassBorder = 'rgba(225, 29, 46, 0.25)',
         glassHighlight = 'rgba(255, 255, 255, 0.08)',
 
-        text = '#F5F3FF',
-        textMuted = '#C4B5FD',
-        textFaint = '#9F86C0',
+        text = '#FFF5F5',
+        textMuted = '#D8B7BB',
+        textFaint = '#9C7D81',
 
         success = '#22C55E',
-        info = '#38BDF8',
+        info = '#E5E7EB',
         warning = '#F59E0B',
         error = '#EF4444',
         critical = '#DC2626',
 
         overlay = 'rgba(0, 0, 0, 0.35)',
-        focusRing = 'rgba(167, 139, 250, 0.85)'
+        focusRing = 'rgba(225, 29, 46, 0.85)'
     },
 
     -- =============================================================
@@ -178,8 +178,8 @@ Config.Theme = {
         blur = Shared.Blur.strong,
         titleSize = '16px',
         bodySize = '14px',
-        titleColor = '#F5F3FF',
-        bodyColor = '#E9D5FF'
+        titleColor = '#FFF5F5',
+        bodyColor = '#F3D9DC'
     },
 
     -- =============================================================
@@ -228,13 +228,13 @@ Config.Theme = {
     -- لوحة اللوجات
     -- =============================================================
     LogsPanel = {
-        headerBackground = 'rgba(30, 15, 50, 0.65)',
+        headerBackground = 'rgba(26, 6, 10, 0.65)',
         tableBackground = Shared.Background.glass,
-        rowBorder = '1px solid rgba(167, 139, 250, 0.12)',
-        rowHover = 'rgba(124, 58, 237, 0.14)',
+        rowBorder = '1px solid rgba(225, 29, 46, 0.12)',
+        rowHover = 'rgba(225, 29, 46, 0.14)',
         rowPadding = '12px 14px',
         titleSize = '18px',
-        textMuted = '#C4B5FD',
+        textMuted = '#D8B7BB',
         radius = Shared.Radius.large,
 
         -- أي badge جديد يجب أن يكون متطابقًا مع مستويات اللوجات
@@ -247,9 +247,9 @@ Config.Theme = {
             },
 
             info = {
-                background = 'rgba(56, 189, 248, 0.14)',
-                color = '#7DD3FC',
-                border = '1px solid rgba(56, 189, 248, 0.35)'
+                background = 'rgba(229, 231, 235, 0.14)',
+                color = '#F3F4F6',
+                border = '1px solid rgba(229, 231, 235, 0.35)'
             },
 
             warn = {
@@ -282,11 +282,11 @@ Config.Theme = {
         fontSize = '13px',
 
         primary = {
-            background = 'linear-gradient(135deg, #7C3AED, #6D28D9)',
+            background = 'linear-gradient(135deg, #E11D2E, #8F0F1C)',
             color = '#FFFFFF',
             border = '1px solid rgba(255, 255, 255, 0.12)',
-            hover = 'linear-gradient(135deg, #8B5CF6, #7C3AED)',
-            shadow = '0 8px 24px rgba(124, 58, 237, 0.35)'
+            hover = 'linear-gradient(135deg, #FF2E40, #E11D2E)',
+            shadow = '0 8px 24px rgba(225, 29, 46, 0.35)'
         },
 
         danger = {
@@ -298,10 +298,10 @@ Config.Theme = {
         },
 
         ghost = {
-            background = 'rgba(167, 139, 250, 0.08)',
-            color = '#E9D5FF',
-            border = '1px solid rgba(167, 139, 250, 0.25)',
-            hover = 'rgba(167, 139, 250, 0.16)',
+            background = 'rgba(225, 29, 46, 0.08)',
+            color = '#F3D9DC',
+            border = '1px solid rgba(225, 29, 46, 0.25)',
+            hover = 'rgba(225, 29, 46, 0.16)',
             shadow = 'none'
         }
     },
@@ -310,13 +310,13 @@ Config.Theme = {
     -- المدخلات
     -- =============================================================
     Inputs = {
-        background = 'rgba(10, 4, 22, 0.45)',
-        border = '1px solid rgba(167, 139, 250, 0.22)',
-        focusBorder = '1px solid rgba(167, 139, 250, 0.65)',
+        background = 'rgba(5, 3, 4, 0.45)',
+        border = '1px solid rgba(225, 29, 46, 0.22)',
+        focusBorder = '1px solid rgba(225, 29, 46, 0.65)',
         radius = Shared.Radius.small,
         padding = '10px 12px',
-        color = '#F5F3FF',
-        placeholder = '#9F86C0'
+        color = '#FFF5F5',
+        placeholder = '#9C7D81'
     },
 
     -- =============================================================
@@ -326,8 +326,8 @@ Config.Theme = {
         width = '8px',
         height = '8px',
         track = 'transparent',
-        thumb = 'rgba(167, 139, 250, 0.45)',
-        thumbHover = 'rgba(167, 139, 250, 0.70)',
+        thumb = 'rgba(225, 29, 46, 0.45)',
+        thumbHover = 'rgba(225, 29, 46, 0.70)',
         radius = '999px'
     },
 
@@ -356,7 +356,7 @@ Config.Theme = {
         info = {
             icon = 'info',
             sound = 'notify',
-            accent = '#38BDF8',
+            accent = '#E5E7EB',
             designStyle = 'info'
         },
 
@@ -391,8 +391,8 @@ Config.Theme = {
         system = {
             icon = 'system',
             sound = 'notify',
-            accent = '#A78BFA',
-            designStyle = 'purple_glass'
+            accent = '#FF2E40',
+            designStyle = 'red_glass'
         }
     },
 
@@ -411,7 +411,7 @@ Config.Theme = {
         },
 
         info = {
-            color = '#7DD3FC',
+            color = '#F3F4F6',
             badge = 'info'
         },
 
@@ -445,7 +445,7 @@ Config.Theme = {
     -- إمكانية الوصول
     -- =============================================================
     Accessibility = {
-        focusOutline = '2px solid rgba(167, 139, 250, 0.85)',
+        focusOutline = '2px solid rgba(225, 29, 46, 0.85)',
         focusOffset = '2px',
         highContrast = false,
         respectReducedMotion = true

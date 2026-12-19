@@ -3,8 +3,8 @@ game 'gta5'
 lua54 'yes'
 name 'ox_lib_secure'
 author 'essam664'
-version '1.1.0'
-description 'Security, permissions and Arabic notifications system for FiveM (not a replacement for ox_lib)'
+version '2.0.0'
+description 'Security, permissions, Arabic notifications and ox_lib-compatible UI library (SecureLib) for FiveM; runs alone or next to official ox_lib'
 repository 'https://github.com/essam664/ox-lib-secure'
 
 shared_scripts { 'config/client.lua' }
@@ -43,6 +43,7 @@ server_scripts {
 
 client_scripts {
     'client/core/ui.lua',
+    'client/lib/ui.lua',
     'client/core/notifications.lua',
     'client/core/events.lua',
     'client/main.lua'

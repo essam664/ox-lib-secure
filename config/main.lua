@@ -11,7 +11,7 @@ Config = Config or {}
 -- =============================================================
 -- إعدادات عامة
 -- =============================================================
-Config.Version = '1.1.0'
+Config.Version = '2.0.0'
 Config.Debug = false
 Config.Language = 'ar'
 
@@ -92,7 +92,7 @@ Config.Security = {
             'left', 'right', 'center', 'top', 'bottom'
         },
         AllowedDesignStyles = {
-            'default', 'purple_glass', 'glass', 'solid', 'gradient',
+            'default', 'red_glass', 'purple_glass', 'glass', 'solid', 'gradient',
             'error', 'warning', 'success', 'info', 'critical'
         },
         AllowedSeverities = {
@@ -246,7 +246,7 @@ Config.Notifications = {
     MaxVisibleNotifications = 5,
     EnableSounds = true,
     DefaultPosition = 'left',
-    DefaultDesignStyle = 'default',
+    DefaultDesignStyle = 'red_glass',
     CriticalDurationMs = 10000,
     SuccessDurationMs = 4000,
     ErrorDurationMs = 6000,
@@ -262,8 +262,8 @@ Config.Notifications = {
 -- =============================================================
 Config.UI = {
     MaxVisibleNotifications = 5,
-    DefaultPosition = 'left',
-    DefaultDesignStyle = 'default',
+    DefaultPosition = 'top-right',
+    DefaultDesignStyle = 'red_glass',
     EnableAnimations = true,
     AnimationDurationMs = 300,
     EnableSounds = true,
@@ -277,7 +277,7 @@ Config.UI = {
     },
 
     AllowedDesignStyles = {
-        'default', 'purple_glass', 'glass', 'solid', 'gradient',
+        'default', 'red_glass', 'purple_glass', 'glass', 'solid', 'gradient',
         'error', 'warning', 'success', 'info', 'critical'
     }
 }

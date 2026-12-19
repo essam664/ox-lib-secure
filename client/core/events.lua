@@ -26,6 +26,7 @@ local ClientNotifications = OxSecure.ClientNotifications or {}
 -- أدوات مساعدة داخلية
 -- =============================================================
 local function logClientEvent(message)
+    if not (Config and Config.Debug) then return end
     print(('[ox_lib_secure] [CLIENT] %s'):format(message))
 end
 
@@ -206,4 +207,4 @@ end)
 -- =============================================================
 -- رسالة تحميل ناجحة
 -- =============================================================
-print('[ox_lib_secure] client/core/events.lua loaded.')
+if Config and Config.Debug then print('[ox_lib_secure] client/core/events.lua loaded.') end
