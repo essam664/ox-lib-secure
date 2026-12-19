@@ -525,7 +525,7 @@ function Players.IsBlocked(source, callback)
         if callback then
             callback(true, {
                 reason = result.block_reason,
-                until = result.block_until
+                ['until'] = result.block_until
             })
         end
     end)

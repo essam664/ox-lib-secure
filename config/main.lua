@@ -11,7 +11,7 @@ Config = Config or {}
 -- =============================================================
 -- إعدادات عامة
 -- =============================================================
-Config.Version = '1.0.0'
+Config.Version = '1.1.0'
 Config.Debug = false
 Config.Language = 'ar'
 
@@ -345,7 +345,7 @@ Config.Audit = {
 -- =============================================================
 Config.Discord = {
     Enabled = false,
-    WebhookUrl = '',
+    WebhookUrl = '', -- ignored: set server convar ox_lib_secure_discord_webhook
     BotName = 'ox_lib_secure',
     BotAvatarUrl = '',
     DefaultColor = 0x6366f1,

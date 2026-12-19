@@ -130,7 +130,7 @@
     // إشعار الواجهة بأنها جاهزة
     // =============================================================
     function notifyUIReady() {
-        fetch('https://ox_lib_secure/uiReady', {
+        fetch('https://' + (window.GetParentResourceName ? GetParentResourceName() : 'ox_lib_secure') + '/uiReady', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ ready: true })
@@ -356,7 +356,7 @@
         }
 
         // إشعار FiveM بإغلاق الواجهة
-        fetch('https://ox_lib_secure/closeUI', {
+        fetch('https://' + (window.GetParentResourceName ? GetParentResourceName() : 'ox_lib_secure') + '/closeUI', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({})

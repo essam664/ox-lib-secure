@@ -12,9 +12,9 @@
    ============================================================= */
 :root {
     /* الألوان الأساسية */
-    --primary-color: #6366f1;
-    --primary-dark: #4f46e5;
-    --primary-light: #818cf8;
+    --primary-color: #e11d2e;
+    --primary-dark: #991b1b;
+    --primary-light: #f87171;
 
     /* ألوان الحالات */
     --success-color: #10b981;
@@ -30,9 +30,9 @@
 
     /* الخلفيات */
     --bg-dark: #0f0f23;
-    --bg-card: rgba(15, 15, 35, 0.95);
-    --bg-glass: rgba(255, 255, 255, 0.05);
-    --bg-purple-glass: rgba(99, 102, 241, 0.1);
+    --bg-card: rgba(30, 5, 10, 0.55);
+    --bg-glass: rgba(225, 29, 46, 0.10);
+    --bg-purple-glass: rgba(225, 29, 46, 0.14);
 
     /* النصوص */
     --text-primary: #ffffff;
@@ -40,11 +40,11 @@
     --text-muted: #71717a;
 
     /* الحدود والظلال */
-    --border-color: rgba(255, 255, 255, 0.1);
+    --border-color: rgba(248, 113, 113, 0.35);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
-    --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+    --shadow-glow: 0 0 20px rgba(225, 29, 46, 0.35);
 
     /* الأحجام */
     --notification-width: 380px;
@@ -630,3 +630,5 @@ html, body {
         padding: 24px;
     }
 }
+
+.notification,.critical-content{backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);background:linear-gradient(135deg,rgba(225,29,46,.16),rgba(20,4,8,.55));border:1px solid var(--border-color);box-shadow:var(--shadow-glow)}

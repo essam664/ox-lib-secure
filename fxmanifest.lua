@@ -1,26 +1,17 @@
--- =============================================================
--- ox_lib_secure
--- File: fxmanifest.lua
--- Description: ملف تعريف المورد لنظام ox_lib_secure
--- =============================================================
-
 fx_version 'cerulean'
 game 'gta5'
 lua54 'yes'
-
 name 'ox_lib_secure'
-author 'ox_lib_secure Team'
-version '1.0.0'
-description 'Advanced security and notification system for FiveM'
-repository 'https://github.com/essam664/ox_lib_secure'
+author 'essam664'
+version '1.1.0'
+description 'Security, permissions and Arabic notifications system for FiveM (not a replacement for ox_lib)'
+repository 'https://github.com/essam664/ox-lib-secure'
 
-dependencies {
-    'oxmysql'
-}
+shared_scripts { 'config/client.lua' }
 
 server_scripts {
+    '@oxmysql/lib/MySQL.lua',
     'config/main.lua',
-
     'server/core/state.lua',
     'server/core/utils.lua',
     'server/core/security.lua',
@@ -28,11 +19,9 @@ server_scripts {
     'server/core/rate_limiter.lua',
     'server/core/localization.lua',
     'server/core/logger.lua',
-
     'server/core/database.lua',
     'server/database/queries.lua',
     'server/database/migrations.lua',
-
     'server/core/permissions.lua',
     'server/modules/discord.lua',
     'server/core/players.lua',
@@ -40,17 +29,15 @@ server_scripts {
     'server/core/systems.lua',
     'server/core/keywords.lua',
     'server/core/queue.lua',
-
     'server/core/notifications.lua',
     'server/core/errors.lua',
     'server/core/logs.lua',
-
     'server/modules/audit.lua',
     'server/modules/storage.lua',
     'server/modules/error_handler.lua',
-
+    'server/core/events.lua',
     'server/commands/admin.lua',
-
+    'server/core/exports.lua',
     'server/main.lua'
 }
 
@@ -62,10 +49,5 @@ client_scripts {
 }
 
 ui_page 'html/index.html'
-
-files {
-    'html/index.html',
-    'html/css/style.css',
-    'html/js/app.js',
-    'html/js/sounds.js'
-}
+files { 'html/index.html', 'html/css/style.css', 'html/js/app.js', 'html/js/sounds.js', 'import.lua' }
+dependencies { 'oxmysql' }

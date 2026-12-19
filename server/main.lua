@@ -39,7 +39,7 @@ OxSecure.Debug = Config.Debug == true
 -- عند اكتمال المشروع، يجب تحويلها إلى:
 -- OxSecure.BuildMode = false
 -- =============================================================
-OxSecure.BuildMode = true
+OxSecure.BuildMode = false
 
 OxSecure.State = {
     booted = false,
@@ -294,20 +294,20 @@ local SERVER_FILES = {
 }
 
 local function loadServerFiles()
-    logInfo('Loading server files...')
-
-    for _, file in ipairs(SERVER_FILES) do
-        loadLuaFile(file.path, file.required ~= false)
+    -- Files are loaded once by fxmanifest.lua. This only verifies the
+    -- expected modules registered themselves; re-loading them here used
+    -- to double-register handlers and threads.
+    local expected = { 'StateManager','Utils','Security','Validator','RateLimiter','Localization','Logger','Database','Permissions','Players','Sessions','Systems','Keywords','Queue','Notifications','Errors','Logs' }
+    for _, name in ipairs(expected) do
+        if OxSecure[name] then table.insert(OxSecure.State.loadedFiles, name)
+        else table.insert(OxSecure.State.missingFiles, name); logWarn(('Module not registered: %s'):format(name)) end
     end
-
-    logInfo(('Loaded %d files.'):format(#OxSecure.State.loadedFiles))
-
-    if #OxSecure.State.missingFiles > 0 then
-        logWarn(('Missing files count: %d'):format(#OxSecure.State.missingFiles))
-    end
-
-    if #OxSecure.State.errors > 0 then
-        logWarn(('Startup errors count: %d'):format(#OxSecure.State.errors))
+    for _, name in ipairs({ 'Validator','RateLimiter','Security','Permissions','Sessions','Queue','Logs','Discord','ErrorHandler' }) do
+        local m = OxSecure[name]
+        if m and type(m.Initialize) == 'function' then
+            local ok, err = pcall(m.Initialize)
+            if not ok then addStartupError(('Initialize %s failed: %s'):format(name, tostring(err))) end
+        end
     end
 end
 
@@ -371,12 +371,6 @@ function OxSecure.Start(options)
 
         if not ok then
             addStartupError(('Bootstrap.Start failed: %s'):format(tostring(err)))
-        end
-    else
-        if OxSecure.BuildMode then
-            logWarn('Bootstrap module is not loaded yet. This is expected during file-by-file development.')
-        else
-            fatal('Bootstrap module is missing.')
         end
     end
 

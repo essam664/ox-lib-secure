@@ -361,7 +361,8 @@ function Security.Encrypt(data, key)
         return nil, 'No data to encrypt'
     end
 
-    key = key or os.getenv(ENCRYPTION_MASTER_KEY_ENV) or 'default_key'
+    key = key or os.getenv(ENCRYPTION_MASTER_KEY_ENV)
+    if not key or key == '' then return nil, 'Master key is not configured' end
 
     -- إنشاء التوقيع
     local signature = hmacSHA256(key, tostring(data))
@@ -388,7 +389,8 @@ function Security.Decrypt(data, key)
         return nil, 'No data to decrypt'
     end
 
-    key = key or os.getenv(ENCRYPTION_MASTER_KEY_ENV) or 'default_key'
+    key = key or os.getenv(ENCRYPTION_MASTER_KEY_ENV)
+    if not key or key == '' then return nil, 'Master key is not configured' end
 
     -- التحقق من الطول الأدنى
     if #data <= SIGNATURE_LENGTH then

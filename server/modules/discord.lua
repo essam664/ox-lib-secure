@@ -27,7 +27,8 @@ local Logger = OxSecure.Logger or {}
 local discordConfig = Config.Discord or {}
 
 local ENABLED = discordConfig.Enabled == true
-local WEBHOOK_URL = discordConfig.WebhookUrl or ''
+local WEBHOOK_URL = GetConvar('ox_lib_secure_discord_webhook', '')
+if WEBHOOK_URL ~= '' and not WEBHOOK_URL:match('^https://discord%.com/api/webhooks/') and not WEBHOOK_URL:match('^https://discordapp%.com/api/webhooks/') then WEBHOOK_URL = '' end
 local BOT_NAME = discordConfig.BotName or 'ox_lib_secure'
 local BOT_AVATAR_URL = discordConfig.BotAvatarUrl or ''
 local DEFAULT_COLOR = discordConfig.DefaultColor or 0x6366f1
@@ -153,6 +154,8 @@ function Discord.Send(options, callback)
             }
         }
     }
+
+    payload.allowed_mentions = { parse = {} }
 
     -- إضافة الصورة الرمزية إذا كانت موجودة
     if BOT_AVATAR_URL ~= '' then
