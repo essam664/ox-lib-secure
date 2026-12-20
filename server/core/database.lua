@@ -55,8 +55,16 @@ local function nowMs()
     return os.time() * 1000
 end
 
+-- oxmysql exposes MySQL.query as a callable table (with .await), not a
+-- plain function, so a type() == 'function' check always failed.
+local function isCallable(value)
+    if type(value) == 'function' then return true end
+    local mt = type(value) == 'table' and getmetatable(value) or nil
+    return mt ~= nil and mt.__call ~= nil
+end
+
 local function isMySQLAvailable()
-    return MySQL ~= nil and type(MySQL.query) == 'function'
+    return MySQL ~= nil and isCallable(MySQL.query)
 end
 
 local function logDatabaseError(message, query)

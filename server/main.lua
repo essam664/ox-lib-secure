@@ -389,6 +389,12 @@ end
 --   MySQL.scalar('SELECT 1', callback)
 --   MySQL.scalar('SELECT 1', {}, callback)
 -- =============================================================
+local function isCallable(value)
+    if type(value) == 'function' then return true end
+    local mt = type(value) == 'table' and getmetatable(value) or nil
+    return mt ~= nil and mt.__call ~= nil
+end
+
 local function runMySQLTestQuery(callback)
     local invoked = false
 
@@ -406,7 +412,7 @@ local function runMySQLTestQuery(callback)
         return ok
     end
 
-    if type(MySQL.query) == 'function' then
+    if isCallable(MySQL.query) then
         if tryCall(function()
             MySQL.query('SELECT 1', function(result)
                 callback(result ~= nil)
@@ -424,7 +430,7 @@ local function runMySQLTestQuery(callback)
         end
     end
 
-    if type(MySQL.scalar) == 'function' then
+    if isCallable(MySQL.scalar) then
         if tryCall(function()
             MySQL.scalar('SELECT 1', function(result)
                 callback(result ~= nil)
@@ -533,8 +539,8 @@ end
 local function hasMySQLApi()
     return MySQL ~= nil and (
         type(MySQL.ready) == 'function'
-        or type(MySQL.query) == 'function'
-        or type(MySQL.scalar) == 'function'
+        or isCallable(MySQL.query)
+        or isCallable(MySQL.scalar)
     )
 end
 
