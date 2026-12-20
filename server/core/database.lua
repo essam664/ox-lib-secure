@@ -124,7 +124,12 @@ end
 -- التحقق من جاهزية قاعدة البيانات
 -- =============================================================
 function Database.IsReady()
-    return USE_DATABASE and connectionState.ready and isMySQLAvailable()
+    -- إصلاح: SetReady لم تكن تُستدعى أبدًا فكانت IsReady دائمًا false
+    if USE_DATABASE and not connectionState.failed and isMySQLAvailable() then
+        connectionState.ready = true
+        return true
+    end
+    return false
 end
 
 -- =============================================================
