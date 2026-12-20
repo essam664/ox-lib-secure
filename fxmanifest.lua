@@ -3,7 +3,7 @@ game 'gta5'
 lua54 'yes'
 name 'ox_lib_secure'
 author 'essam664'
-version '2.1.1'
+version '2.1.2'
 description 'Security, permissions, Arabic notifications and ox_lib-compatible UI library (SecureLib) for FiveM; runs alone or next to official ox_lib'
 repository 'https://github.com/essam664/ox-lib-secure'
 

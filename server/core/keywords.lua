@@ -69,8 +69,18 @@ function Keywords.LoadCache(callback)
 
     isLoadingCache = true
 
-    local selectQuery = ('SELECT * FROM %s WHERE is_active = 1 ORDER BY priority DESC'):format(Database.GetTableName('keywords'))
+    local tableName = Database.GetTableName('keywords')
+    local selectQuery = ('SELECT * FROM %s WHERE is_active = 1 ORDER BY priority DESC'):format(tableName)
+    -- إصلاح: إنشاء الجدول لو مش موجود (ترحيل قديم اتعلم من غير إنشاء)
+    local createQuery = ('CREATE TABLE IF NOT EXISTS %s (id INT AUTO_INCREMENT PRIMARY KEY, keyword VARCHAR(255) NOT NULL, match_type VARCHAR(20) DEFAULT \'contains\', design_style VARCHAR(50) DEFAULT \'default\', title_ar VARCHAR(200) DEFAULT NULL, body_ar TEXT DEFAULT NULL, sound_name VARCHAR(50) DEFAULT NULL, duration_ms INT DEFAULT 5000, priority INT DEFAULT 0, is_active TINYINT(1) DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, UNIQUE KEY unique_keyword (keyword), INDEX idx_is_active (is_active)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'):format(tableName)
 
+    Database.Execute(createQuery, {}, function(_, createErr)
+    if createErr then
+        isLoadingCache = false
+        logKeywordError(('Failed to create keywords table: %s'):format(tostring(createErr)))
+        if callback then callback(false, createErr) end
+        return
+    end
     Database.Execute(selectQuery, {}, function(results, err)
         isLoadingCache = false
 
@@ -97,6 +107,7 @@ function Keywords.LoadCache(callback)
         logKeywordEvent(('Keywords cache loaded: %d active keywords'):format(#(cache and cache.activeKeywords or {})))
 
         if callback then callback(true, nil) end
+    end)
     end)
 end
 

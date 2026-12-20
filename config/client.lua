@@ -1,7 +1,7 @@
 -- Shared (client + server) safe settings only. No secrets belong here:
 -- this file ships to every player.
 Config = Config or {}
-Config.Version = '2.1.0'
+Config.Version = '2.1.2'
 Config.Debug = false
 
 Config.Client = {
