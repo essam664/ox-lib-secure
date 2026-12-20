@@ -394,6 +394,37 @@ AddEventHandler('ox_lib_secure:lib:clipboard', function(text)
     SendNUIMessage({ action = 'libClipboard', text = clean(text, 2000) })
 end)
 
+-- Character switch (same account, different citizenid): close every
+-- lib surface and cancel queued requests so a dialog/context/progress
+-- opened for the previous character never carries into the next one.
+-- Replies get nil, exactly like a cancel.
+local function closeAllForCharacterSwitch()
+    local queued = queue
+    queue = {}
+    progressCancelRequested = true
+    if textUIState.open then
+        textUIState = { open = false, text = nil }
+        SendNUIMessage({ action = 'libTextUI', hide = true })
+    end
+    for _, req in ipairs(queued) do
+        if req.reply then pcall(req.reply, nil) end
+    end
+    if active then finishActive(nil) end
+end
+LibUI.CloseAllForCharacterSwitch = closeAllForCharacterSwitch
+
+for _, eventName in ipairs({
+    'QBCore:Client:OnPlayerLoaded',
+    'QBCore:Client:OnPlayerUnload',
+    'qbx_core:client:playerLoaded',
+    'qbx_core:client:playerLoggedOut',
+    'esx:playerLoaded',
+    'esx:onPlayerLogout',
+    'ND:characterLoaded',
+}) do
+    RegisterNetEvent(eventName, closeAllForCharacterSwitch)
+end
+
 -- A stopping consumer must not leave a modal blocking the queue.
 AddEventHandler('onClientResourceStop', function(resource)
     if resource == GetCurrentResourceName() then
@@ -451,4 +482,4 @@ exports('HideTextUI', function()
 end)
 exports('IsTextUIOpen', function() return textUIState.open end)
 exports('CancelProgress', function() progressCancelRequested = true return true end)
-exports('GetLibVersion', function() return Config.Version or '2.0.0' end)
+exports('GetLibVersion', function() return Config.Version or '2.1.0' end)

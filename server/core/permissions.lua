@@ -10,6 +10,12 @@
 --   - تعتمد على الذاكرة للأداء العالي.
 --   - قاعدة البيانات للحفظ الدائم فقط (غير متزامن).
 --   - إصلاح: تحميل كسول للأدوار، تعيين المالكين في الذاكرة فقط.
+--   - تصنيف per-character: الأدوار هنا أدوار إدارة (لوحة/لوجات/
+--     حظر) = استثناء حسابي موثق زي ACE، بتفضل على كل شخصيات
+--     نفس الحساب قصدًا. مافيش هنا صلاحية/ميزة شخصية (citizenid).
+--     لكن الدور كان بيتحفظ في DB بمفتاح `source` (رقم جلسة
+--     مؤقت بيُعاد استخدامه) فكان ممكن يتسرب لحساب تاني خالص؛
+--     من v2.1.0 المفتاح هو معرف الحساب (discord/license/...).
 -- =============================================================
 
 Config = Config or {}
@@ -57,6 +63,7 @@ local DENY_NOTIFY_ADMIN = DENY_CONFIG.NotifyAdmin == true
 -- الحالة الداخلية
 -- =============================================================
 local playerRoles = {}
+local playerRoleKeys = {} -- [source] = account key the cached role belongs to
 local permissionCache = {}
 local systemScopes = {}
 local isInitialized = false
@@ -108,6 +115,50 @@ local function getPlayerRolesTableName()
         end
     end
     return 'oxsecure_player_roles'
+end
+
+-- مفتاح الحساب لدور الإدارة (استثناء حسابي موثق): أول معرف
+-- ثابت متاح. الـ ip مستبعد قصدًا (بيتغير وبيتشارك).
+local ACCOUNT_IDENTIFIER_PRIORITY = { 'discord', 'license', 'license2', 'fivem', 'xbl', 'live' }
+
+local function getAccountKey(source)
+    if not source or source == 0 then
+        return nil
+    end
+
+    local identifiers = {}
+    if Security and Security.GetIdentifiers then
+        identifiers = Security.GetIdentifiers(source) or {}
+    end
+
+    for _, wantedType in ipairs(ACCOUNT_IDENTIFIER_PRIORITY) do
+        for _, id in ipairs(identifiers) do
+            if id.type == wantedType and id.value and id.value ~= '' then
+                return id.type .. ':' .. id.value
+            end
+        end
+    end
+
+    return nil
+end
+
+local function clearPermissionCacheForSource(source)
+    if not CACHE_ENABLED then
+        return
+    end
+
+    Permissions.CacheDelete('role:' .. tostring(source))
+
+    local keysToDelete = {}
+    for key in pairs(permissionCache) do
+        if key:find('^perms:' .. tostring(source) .. ':') then
+            keysToDelete[#keysToDelete + 1] = key
+        end
+    end
+
+    for _, key in ipairs(keysToDelete) do
+        permissionCache[key] = nil
+    end
 end
 
 -- =============================================================
@@ -170,11 +221,20 @@ function Permissions.LoadPlayerRoleFromDB(source, callback)
         return
     end
 
+    -- الدور مربوط بمعرف الحساب، مش برقم source المؤقت:
+    -- صفوف قديمة من غير identifier بتتجاهل (مستحيل نعرف
+    -- كانت بتاعة أنهي حساب) ولازم الدور يتعاد تعيينه.
+    local accountKey = getAccountKey(source)
+    if not accountKey then
+        if callback then callback(nil) end
+        return
+    end
+
     local tableName = getPlayerRolesTableName()
 
     Database.Execute(
-        ('SELECT role FROM %s WHERE source = ? LIMIT 1'):format(tableName),
-        { source },
+        ('SELECT role FROM %s WHERE identifier = ? LIMIT 1'):format(tableName),
+        { accountKey },
         function(results)
             local role = nil
 
@@ -182,7 +242,14 @@ function Permissions.LoadPlayerRoleFromDB(source, callback)
                 local row = results[1]
                 if row and row.role and ROLES[row.role] then
                     role = row.role
-                    playerRoles[source] = role
+                    -- الـ source ممكن يكون اتعاد استخدامه أثناء
+                    -- الاستعلام: ما تطبقش دور حساب على حساب تاني
+                    if getAccountKey(source) == accountKey then
+                        playerRoles[source] = role
+                        playerRoleKeys[source] = accountKey
+                    else
+                        role = nil
+                    end
                 end
             end
 
@@ -202,9 +269,16 @@ function Permissions.GetPlayerRole(source)
         return nil
     end
 
-    -- التحقق من الذاكرة أولاً
+    -- التحقق من الذاكرة أولاً، بشرط إن الدور المخزن بتاع نفس
+    -- الحساب (حماية من إعادة استخدام source من غير playerDropped)
     if playerRoles[source] then
-        return playerRoles[source]
+        local storedKey = playerRoleKeys[source]
+        if not storedKey or storedKey == getAccountKey(source) then
+            return playerRoles[source]
+        end
+        playerRoles[source] = nil
+        playerRoleKeys[source] = nil
+        clearPermissionCacheForSource(source)
     end
 
     -- التحقق من الكاش
@@ -228,6 +302,7 @@ function Permissions.GetPlayerRole(source)
             if fullId == owner or id.value == owner then
                 -- تعيين في الذاكرة فقط (بدون حفظ قاعدة بيانات)
                 playerRoles[source] = DEFAULT_ROLE_FOR_OWNERS
+                playerRoleKeys[source] = getAccountKey(source)
 
                 if CACHE_ENABLED then
                     Permissions.CacheSet('role:' .. tostring(source), DEFAULT_ROLE_FOR_OWNERS)
@@ -271,8 +346,8 @@ function Permissions.GetPlayerRoleAsync(source, callback)
 end
 
 -- =============================================================
--- تعيين دور لاعب
--- ملاحظة: يتطلب القيد الفريد على عمود source في الجدول
+-- تعيين دور لاعب (دور إدارة حسابي)
+-- ملاحظة: يتطلب القيد الفريد على عمود identifier (migration 016)
 -- =============================================================
 function Permissions.SetPlayerRole(source, roleName, skipDbSave)
     if not source or not roleName then
@@ -287,32 +362,25 @@ function Permissions.SetPlayerRole(source, roleName, skipDbSave)
 
     local oldRole = playerRoles[source]
     playerRoles[source] = roleName
+    playerRoleKeys[source] = getAccountKey(source)
 
-    -- مسح جميع مفاتيح الكاش المتعلقة بالمصدر
-    if CACHE_ENABLED then
-        Permissions.CacheDelete('role:' .. tostring(source))
+    clearPermissionCacheForSource(source)
 
-        local keysToDelete = {}
-        for key in pairs(permissionCache) do
-            if key:find('^perms:' .. tostring(source) .. ':') then
-                keysToDelete[#keysToDelete + 1] = key
-            end
-        end
-
-        for _, key in ipairs(keysToDelete) do
-            permissionCache[key] = nil
-        end
-    end
-
-    -- حفظ في قاعدة البيانات (غير متزامن)
-    -- ملاحظة: يتطلب القيد الفريد على عمود source
+    -- حفظ في قاعدة البيانات (غير متزامن) بمفتاح معرف الحساب
+    -- (استثناء أدمن حسابي موثق)، وsource بيتسجل للمراجعة بس.
+    -- من غير معرف حساب (كونسول/أوفلاين) الدور ذاكرة بس.
     if not skipDbSave and Database and Database.Execute then
-        local tableName = getPlayerRolesTableName()
+        local accountKey = playerRoleKeys[source]
+        if accountKey then
+            local tableName = getPlayerRolesTableName()
 
-        Database.Execute(
-            ('INSERT INTO %s (source, role, updated_at) VALUES (?, ?, NOW()) ON DUPLICATE KEY UPDATE role = ?, updated_at = NOW()'):format(tableName),
-            { source, roleName, roleName }
-        )
+            Database.Execute(
+                ('INSERT INTO %s (identifier, source, role, updated_at) VALUES (?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE role = VALUES(role), source = VALUES(source), updated_at = NOW()'):format(tableName),
+                { accountKey, source, roleName }
+            )
+        else
+            logPermission(('Role for source %s kept in memory only: no account identifier'):format(tostring(source)), 'warn')
+        end
     end
 
     -- تسجيل التغيير في التدقيق
@@ -336,31 +404,19 @@ function Permissions.RemovePlayerRole(source)
     end
 
     local oldRole = playerRoles[source]
+    local accountKey = playerRoleKeys[source] or getAccountKey(source)
     playerRoles[source] = nil
+    playerRoleKeys[source] = nil
 
-    -- مسح الكاش
-    if CACHE_ENABLED then
-        Permissions.CacheDelete('role:' .. tostring(source))
+    clearPermissionCacheForSource(source)
 
-        local keysToDelete = {}
-        for key in pairs(permissionCache) do
-            if key:find('^perms:' .. tostring(source) .. ':') then
-                keysToDelete[#keysToDelete + 1] = key
-            end
-        end
-
-        for _, key in ipairs(keysToDelete) do
-            permissionCache[key] = nil
-        end
-    end
-
-    -- حذف من قاعدة البيانات
-    if Database and Database.Execute then
+    -- حذف من قاعدة البيانات بمفتاح معرف الحساب
+    if accountKey and Database and Database.Execute then
         local tableName = getPlayerRolesTableName()
 
         Database.Execute(
-            ('DELETE FROM %s WHERE source = ?'):format(tableName),
-            { source }
+            ('DELETE FROM %s WHERE identifier = ?'):format(tableName),
+            { accountKey }
         )
     end
 
@@ -760,25 +816,28 @@ AddEventHandler('playerDropped', function(reason)
         return
     end
 
-    if playerRoles[src] then
-        playerRoles[src] = nil
-    end
-
-    if CACHE_ENABLED then
-        Permissions.CacheDelete('role:' .. tostring(src))
-
-        local keysToDelete = {}
-        for key in pairs(permissionCache) do
-            if key:find('^perms:' .. tostring(src) .. ':') then
-                keysToDelete[#keysToDelete + 1] = key
-            end
-        end
-
-        for _, key in ipairs(keysToDelete) do
-            permissionCache[key] = nil
-        end
-    end
+    playerRoles[src] = nil
+    playerRoleKeys[src] = nil
+    clearPermissionCacheForSource(src)
 end)
+
+-- تبديل/تحميل شخصية: دور الإدارة حسابي موثق فبيفضل على كل
+-- شخصيات نفس الحساب، لكن بنعيد تحميله من DB للتحقق (لو اتغير
+-- أو اتشال) بدل الاعتماد على كاش جلسة قديم. واجهات الكلاينت
+-- بتتقفل عند التبديل من جهة الكلاينت نفسها.
+for _, eventName in ipairs({ 'QBCore:Server:PlayerLoaded', 'qbx_core:server:playerLoaded' }) do
+    AddEventHandler(eventName, function(arg)
+        local src = tonumber(arg)
+        if not src and type(arg) == 'table' then
+            src = tonumber(arg.source)
+                or (type(arg.PlayerData) == 'table' and tonumber(arg.PlayerData.source) or nil)
+        end
+        src = src or tonumber(source)
+        if src and src > 0 then
+            Permissions.LoadPlayerRoleFromDB(src)
+        end
+    end)
+end
 
 -- =============================================================
 -- تهيئة عند التحميل

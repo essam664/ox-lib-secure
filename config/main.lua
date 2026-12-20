@@ -11,7 +11,7 @@ Config = Config or {}
 -- =============================================================
 -- إعدادات عامة
 -- =============================================================
-Config.Version = '2.0.0'
+Config.Version = '2.1.0'
 Config.Debug = false
 Config.Language = 'ar'
 
@@ -367,6 +367,10 @@ Config.Discord = {
 Config.Permissions = {
     Enabled = true,
 
+    -- استثناء حسابي موثق: المالكين والأدوار دي صلاحيات إدارة
+    -- (لوحة/لوجات/حظر) زي ACE، فبالحساب (discord/license) وبتفضل
+    -- على كل شخصيات نفس الحساب قصدًا. مافيش هنا ميزة/صلاحية
+    -- شخصية؛ أي حالة لعب لكل كركتر مكانها citizenid في سكربتها.
     Owners = {
         -- أضف معرفات المالكين هنا
          'discord:1249662830568013825',
@@ -534,6 +538,8 @@ Config.Sessions = {
 Config.Players = {
     Enabled = true,
 
+    -- سجل حساب للحظر/اللوج/آخر ظهور (استثناء أمان حسابي موثق)،
+    -- مش مفتاح حالة شخصية.
     PrimaryIdentifierPriority = {
         'discord', 'license', 'license2',
         'xbl', 'live', 'fivem', 'ip'

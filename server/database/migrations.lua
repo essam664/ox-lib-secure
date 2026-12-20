@@ -527,6 +527,24 @@ local MIGRATIONS = {
                 INDEX idx_last_attempt (last_attempt)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ]]
+    },
+
+    -- =============================================================
+    -- 016: أدوار الإدارة بمفتاح معرف الحساب بدل source المؤقت
+    -- (source رقم جلسة بيُعاد استخدامه، فالدور كان ممكن يتسرب
+    -- لحساب تاني). صفوف قديمة من غير identifier بتتجاهل في
+    -- الكود ولازم الدور يتعاد تعيينه لصاحبه.
+    -- =============================================================
+    {
+        name = '016_player_roles_identifier',
+        description = 'ربط أدوار الإدارة بمعرف الحساب بدل source',
+        table = 'player_roles',
+        sql = [[
+            ALTER TABLE %s
+                ADD COLUMN identifier VARCHAR(255) DEFAULT NULL,
+                MODIFY source INT DEFAULT NULL,
+                ADD UNIQUE KEY unique_identifier (identifier)
+        ]]
     }
 }
 

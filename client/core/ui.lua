@@ -74,3 +74,20 @@ end)
 AddEventHandler('onClientResourceStop', function(resource)
     if resource == GetCurrentResourceName() then UI.ReleaseAllFocus() end
 end)
+
+-- Character switch: close the legacy panel and release all focus so
+-- nothing from the previous character stays open for the next one.
+for _, eventName in ipairs({
+    'QBCore:Client:OnPlayerLoaded',
+    'QBCore:Client:OnPlayerUnload',
+    'qbx_core:client:playerLoaded',
+    'qbx_core:client:playerLoggedOut',
+    'esx:playerLoaded',
+    'esx:onPlayerLogout',
+    'ND:characterLoaded',
+}) do
+    RegisterNetEvent(eventName, function()
+        if legacyOpen then UI.Close() end
+        UI.ReleaseAllFocus()
+    end)
+end
