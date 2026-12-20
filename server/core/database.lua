@@ -452,7 +452,7 @@ function Database.SaveLog(entry)
         entry.sessionId,
         entry.isPublic and 1 or 0,
         metaJson,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -488,7 +488,7 @@ function Database.SaveNotification(entry)
         entry.designStyle or 'default',
         entry.durationMs or 5000,
         metaJson,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -519,7 +519,7 @@ function Database.SaveSession(entry)
         entry.sessionId,
         entry.playerId,
         entry.serverPlayerId,
-        entry.connectedAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.connectedAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -552,7 +552,7 @@ function Database.SaveCommand(entry)
         entry.serverPlayerId,
         entry.playerId,
         argsJson,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -590,7 +590,7 @@ function Database.SaveAudit(entry)
         entry.targetType,
         entry.targetId,
         detailsJson,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -623,7 +623,7 @@ function Database.SaveFailedAttempt(entry)
         entry.discordId,
         entry.reasonCode or 'ERR_UNKNOWN',
         entry.ipHash,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
@@ -662,7 +662,7 @@ function Database.SaveError(entry)
         entry.sourceSystemId,
         entry.playerId,
         metaJson,
-        entry.createdAtUnix or os.time()
+        os.date('%Y-%m-%d %H:%M:%S', entry.createdAtUnix or os.time())
     }
 
     Database.Execute(query, parameters, function(result, err)
