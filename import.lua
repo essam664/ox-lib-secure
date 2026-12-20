@@ -1,5 +1,5 @@
 -- =============================================================
--- ox_lib_secure import.lua  (v2.1.2)
+-- ox_lib_secure import.lua  (v2.1.3)
 -- One line in the consumer fxmanifest:
 --     shared_script '@ox_lib_secure/import.lua'
 -- Defines `SecureLib` always. Defines `lib` (ox_lib-compatible subset)
@@ -14,7 +14,7 @@ local RESOURCE = 'ox_lib_secure'
 local IS_SERVER = IsDuplicityVersion()
 local CURRENT = GetCurrentResourceName()
 
-local SecureLib = { name = 'ox_lib_secure', version = '2.1.2' }
+local SecureLib = { name = 'ox_lib_secure', version = '2.1.3' }
 
 local function started(name)
     return GetResourceState(name) == 'started'
